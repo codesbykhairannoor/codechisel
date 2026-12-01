@@ -1,0 +1,13 @@
+[package]
+name = "codechisel-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "MCP stdio server exposing codechisel AST firewall, distiller, symbol index, and session memory."
+
+[dependencies]
+codechisel-core.workspace = true
+codechisel-index.workspace = true
+serde.workspace = true
+serde_json.workspace = true

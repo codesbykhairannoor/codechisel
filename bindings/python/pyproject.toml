@@ -1,0 +1,20 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "codechisel"
+version = "0.1.0"
+description = "Single-Pass AST Firewall, Context Distiller, and Output Compressor for AI Coding Agents"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "License :: OSI Approved :: MIT License",
+]
+
+[tool.maturin]
+module-name = "codechisel"
+features = ["pyo3/extension-module"]

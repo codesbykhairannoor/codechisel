@@ -1,0 +1,36 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/codechisel-core",
+    "crates/codechisel-index",
+    "crates/codechisel-cli",
+    "crates/codechisel-mcp",
+]
+exclude = [
+    "bindings/python",
+    "bindings/node",
+    ".agents",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/codesbykhairannoor/codechisel"
+
+[workspace.dependencies]
+codechisel-core = { path = "crates/codechisel-core", version = "0.1.0" }
+codechisel-index = { path = "crates/codechisel-index", version = "0.1.0" }
+tree-sitter = "0.25"
+tree-sitter-rust = "0.24"
+tree-sitter-typescript = "0.23"
+tree-sitter-javascript = "0.25"
+tree-sitter-python = "0.25"
+tree-sitter-go = "0.25"
+thiserror = "2.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+rusqlite = { version = "0.32", features = ["bundled"] }
+clap = { version = "4.5", features = ["derive"] }
+walkdir = "2.5"
+sha2 = "0.10"

@@ -1,0 +1,29 @@
+{
+  "name": "codechisel",
+  "version": "0.1.0",
+  "description": "Single-Pass AST Firewall, Context Distiller, and Output Compressor for AI Coding Agents",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/codesbykhairannoor/codechisel.git"
+  },
+  "napi": {
+    "name": "codechisel",
+    "triples": {
+      "defaults": true,
+      "additional": [
+        "x86_64-unknown-linux-musl",
+        "aarch64-unknown-linux-gnu"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "napi build --platform --release",
+    "build:debug": "napi build --platform"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^3.0.0"
+  }
+}

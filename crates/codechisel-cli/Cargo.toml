@@ -1,0 +1,19 @@
+[package]
+name = "codechisel-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Unified CLI for codechisel AST firewall, distiller, symbol index, memory, and MCP server."
+
+[[bin]]
+name = "codechisel"
+path = "src/main.rs"
+
+[dependencies]
+codechisel-core.workspace = true
+codechisel-index.workspace = true
+codechisel-mcp = { path = "../codechisel-mcp", version = "0.1.0" }
+clap.workspace = true
+serde_json.workspace = true
+walkdir.workspace = true

@@ -1,0 +1,15 @@
+[package]
+name = "codechisel-py"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace]
+
+[lib]
+name = "codechisel"
+crate-type = ["cdylib"]
+
+[dependencies]
+codechisel-core = { path = "../../crates/codechisel-core" }
+pyo3 = { version = "0.25", features = ["extension-module"] }
