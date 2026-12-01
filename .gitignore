@@ -1,0 +1,22 @@
+# Rust
+/target/
+**/*.rs.bk
+Cargo.lock
+
+# Node / NPM
+node_modules/
+dist/
+*.tgz
+npm-debug.log*
+
+# WASM / N-API artifacts
+pkg/
+*.node
+*.wasm
+
+# Environment & IDE
+.env
+.env.*
+.DS_Store
+.vscode/
+.idea/
