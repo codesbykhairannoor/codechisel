@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use codechisel in your research or agentic software engineering benchmarks, please cite it using this metadata."
+title: "codechisel: Single-Pass AST Firewall, Context Distiller, and Output Compressor for AI Coding Agents"
+authors:
+  - family-names: Fadhlillah
+    given-names: Khairan Noor
+version: 0.1.0
+date-released: 2026-12-01
+license: MIT
+repository-code: "https://github.com/codesbykhairannoor/codechisel"
+keywords:
+  - ai-agents
+  - tree-sitter
+  - abstract-syntax-tree
+  - prompt-compression
+  - secret-scanning
+  - mcp

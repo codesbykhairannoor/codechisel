@@ -5,7 +5,7 @@
 [![PyPI](https://img.shields.io/pypi/v/codechisel.svg)](https://pypi.org/project/codechisel/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-> **Single-Pass AST Firewall, Context Distiller, and Output Compressor for AI Coding Agents.**  
+> **Single-Pass AST Firewall, Context Distiller, Symbol Index & Persistent Memory for AI Coding Agents.**  
 > Built in **Rust** with **Tree-sitter**, available across **CLI**, **MCP Server**, **NPM (Node.js)**, and **PyPI (Python)**.
 
 ---
@@ -18,22 +18,24 @@ Modern AI coding agents suffer from three simultaneous bottlenecks at the **file
 2. **AI Slop Comments (Output):** Agents inject noisy, redundant inline comments that narrate obvious lines of code.
 3. **Hardcoded Secrets (Output):** Agents accidentally write API keys, tokens, or private endpoints directly into source files before `git commit` hooks ever run.
 
-Instead of running three separate tools that re-parse your codebase three times, **`codechisel` parses the file into a Tree-sitter AST once (Single-Pass)** and enforces all checks in sub-millisecond time.
+Instead of running three separate tools that re-parse your codebase three times, **`codechisel` parses each file into a Tree-sitter AST once (Single-Pass)** across **TypeScript, TSX, JavaScript, Rust, Python, and Go**.
 
 ---
 
 ## Core Capabilities
 
-- **AST Context Distiller (`codechisel pack` / `distillContext`)**  
-  Strips irrelevant function bodies while preserving type signatures, imports, exports, and call graphs—cutting codebase context tokens without breaking syntax.
-- **Anti-Slop Comment Hygiene (`codechisel clean` / `stripSlopComments`)**  
-  Detects and strips low-signal, redundant AI-generated inline comments while preserving docstrings, JSDoc/Rustdoc, `TODO`/`FIXME`, and license headers.
-- **AST-Aware Secret Guard (`codechisel guard` / `scanSecrets`)**  
-  Scans AST string literals and assignments for leaked API keys, high-entropy tokens, and hardcoded credentials—avoiding false positives in test mocks or comments.
-- **Output Compressor (`codechisel run` / `shrinkOutput`)**  
-  Collapses repetitive build/test logs while preserving error lines and diagnostics.
-- **SQLite Symbol Index & MCP Server (`codechisel mcp`)**  
-  Local symbol indexing and drop-in JSON-RPC MCP server with path-traversal protection.
+- **AST-Aware Secret Guard (`guard` / `scanSecrets` / `scan_secrets`)**  
+  Scans AST string literals, template strings, raw strings, and assignments for leaked provider prefixes (`sk-proj-`, `ghp_`, PEM, JWT, DB URLs) and high-entropy tokens—ignoring comments and test fixtures.
+- **Anti-Slop Comment Hygiene (`clean` / `stripSlopComments` / `strip_slop_comments`)**  
+  Strips low-signal AI-generated narration, dividers, and commented-out code while preserving docstrings (`///`, `/** */`, `"""..."""`), `TODO`/`FIXME`, and linter directives.
+- **AST Context Distiller (`pack` / `distillContext` / `distill_context`)**  
+  Folds irrelevant function bodies while preserving signatures, imports, exports, and optional call-graph neighborhoods (`--focus`, `--depth`), reporting exact token savings.
+- **Terminal Output Compressor (`shrink` / `run` / `shrinkOutput` / `shrink_output`)**  
+  Collapses repetitive compiler/test noise while preserving error lines and diagnostics.
+- **SQLite FTS5 Symbol Index & Session Memory (`index`, `query`, `memory`)**  
+  Stores indexed symbols and persistent session observations in `.codechisel/index.db` (WAL mode) so agents don't re-read entire files across turns.
+- **MCP Stdio Server (`codechisel mcp`)**  
+  JSON-RPC 2.0 MCP server exposing `chisel_read_symbol`, `chisel_check_secrets`, and AST/shrink tools with workspace-root path-traversal protection.
 
 ---
 
@@ -56,40 +58,77 @@ pip install codechisel
 
 ---
 
-## Quick Usage
+## Usage Examples
 
 ### CLI
 ```bash
-# Scan for hardcoded secrets
+# Scan a directory for hardcoded secrets (exits 1 if found)
 codechisel guard src/
 
-# Clean AI filler comments in-place
+# Strip AI filler comments in-place while keeping docstrings & TODOs
 codechisel clean src/ --write
 
-# Run both secret guard and slop check in a single pass
+# Single-pass check for both secrets and slop comments
 codechisel check src/
 
-# Start MCP stdio server
+# Distill a file keeping only `authenticate` and 1-hop call-graph neighbors
+codechisel pack src/auth.ts --focus authenticate --depth 1
+
+# Run a noisy build command and compress stdout/stderr
+codechisel run -- cargo test
+
+# Index codebase symbols & query without reading full files
+codechisel index .
+codechisel query authenticate
+
+# Save & recall persistent session memory
+codechisel memory save security "No hardcoded keys" "Always load API keys from env."
+codechisel memory recall hardcoded
+
+# Start the MCP stdio server
 codechisel mcp
 ```
 
-### Node.js
-```js
-const { scanSecrets, stripSlopComments, distillContext } = require('codechisel');
+### Node.js / TypeScript
+```ts
+import {
+  scanSecrets,
+  stripSlopComments,
+  distillContext,
+  extractSymbols,
+  shrinkOutput,
+} from 'codechisel';
 
-const secrets = scanSecrets('const key = "sk-proj-...";', 'ts');
-const clean = stripSlopComments(sourceCode, 'ts');
-const compact = distillContext(sourceCode, 'ts', ['authenticate']);
+const secrets = scanSecrets('const key = "sk-proj-1234567890abcdef";', 'ts');
+const deslop = stripSlopComments('// Here we add a and b\nconst x = a + b;', 'ts');
+const distilled = distillContext(sourceCode, 'ts', ['authenticate'], 1);
+const symbols = extractSymbols(sourceCode, 'ts', 'src/auth.ts');
+const compacted = shrinkOutput(noisyBuildLog, 80);
+```
+
+### Python
+```python
+from codechisel import (
+    scan_secrets,
+    strip_slop_comments,
+    distill_context,
+    extract_symbols,
+    shrink_output,
+)
+
+secrets = scan_secrets('api_key = "sk-proj-1234567890abcdef"', "python")
+deslop = strip_slop_comments("# Here we compute the sum\nx = a + b", "python")
+distilled = distill_context(source_code, "python", focus_symbols=["authenticate"], neighborhood_depth=1)
 ```
 
 ---
 
 ## Workspace Structure
 
-- `crates/codechisel-core` — Pure Rust Tree-sitter AST engine (`parser`, `secret`, `deslop`, `distill`, `shrink`, `symbols`)
-- `crates/codechisel-index` — SQLite + FTS5 symbol index & session memory store
-- `crates/codechisel-mcp` — JSON-RPC MCP server
-- `crates/codechisel-cli` — CLI binary
+- `crates/codechisel-core` — Pure Rust Tree-sitter AST engine (`parser`, `secret`, `deslop`, `distill`, `shrink`, `symbols`, `pipeline`)
+- `crates/codechisel-index` — SQLite + FTS5 symbol index & persistent session memory store
+- `crates/codechisel-mcp` — JSON-RPC MCP stdio server
+- `crates/codechisel-cli` — CLI binary (`codechisel`)
 - `bindings/node` — `napi-rs` Node.js bindings (`codechisel` on npm)
 - `bindings/python` — `pyo3` / `maturin` Python bindings (`codechisel` on PyPI)
 
@@ -99,4 +138,4 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for the technical blueprint.
 
 ## License
 
-MIT
+MIT — Copyright (c) 2026 Khairan Noor Fadhlillah
